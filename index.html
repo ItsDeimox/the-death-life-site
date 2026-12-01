@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Death Life · Ceife o Reino dos Mortos</title>
+<meta name="description" content="The Death Life: roguelike de ação em que você é a Morte. Expedição de mundo aberto, masmorras com puzzles, chefes, forja da foice e co-op online de 2 a 4. À venda no itch.io para Windows.">
+<meta name="theme-color" content="#07080D">
+<meta property="og:title" content="The Death Life">
+<meta property="og:description" content="Ceife a horda, forje a sua foice e atravesse o Reino dos Mortos. No itch.io, para Windows.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="media/ui/icone-512.png">
+<link rel="preload" href="fonts/Foice-Titulo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Grenze.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="media/loops/heroi.jpg" as="image">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- Fibra do papel noturno, usada por todas as folhas. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <filter id="gasto">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="ruido"/>
+    <feDisplacementMap in="SourceGraphic" in2="ruido" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<!-- Brasas, almas, losangos de luz e poeira espectral: uma tela só, atrás de tudo. -->
+<canvas class="particulas" aria-hidden="true"></canvas>
+
+<header class="topo" id="topo">
+  <a class="marca" href="#inicio" aria-label="The Death Life, início">
+    <img src="media/ui/icone-capuz.webp" alt="" width="42" height="42">
+    <span>The Death Life</span>
+  </a>
+  <button class="menu-botao" aria-expanded="false" aria-controls="navegacao">
+    <span class="sr">Abrir o menu</span><i></i><i></i><i></i>
+  </button>
+  <nav id="navegacao" aria-label="Seções">
+    <a class="foco" href="#jogo">O jogo</a>
+    <a class="foco" href="#forja">A forja</a>
+    <a class="foco" href="#chefes">Chefes</a>
+    <a class="foco" href="#galeria">Galeria</a>
+    <a class="foco" href="#baixar">Requisitos</a>
+    <a class="fita chama" href="#baixar" data-loja>Comprar</a>
+  </nav>
+</header>
+
+<main id="conteudo">
+
+<section class="heroi" id="inicio" aria-labelledby="titulo-heroi">
+  <div class="heroi-cena" aria-hidden="true">
+  <div class="heroi-fundo" aria-hidden="true">
+    <video class="heroi-video" data-loop autoplay muted loop playsinline preload="auto" poster="media/loops/heroi.jpg">
+      <source src="media/loops/heroi.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="veu" aria-hidden="true"></div>
+  <div class="ceu" aria-hidden="true">
+    <span class="lua" data-mouse="-14"></span>
+    <svg class="picos" data-mouse="6" viewBox="0 0 1600 400" preserveAspectRatio="none">
+      <path d="M0 400V230l70-110 40 70 60-150 50 120 40-60 70 170 60-90 50 60 80-200 60 140 40-50 60 120 70-160 50 90 60-60 80 170 50-110 60 70 70-190 60 150 40-40 60 110 70-170 50 100 60-30 80 140 40-60 60 100V400z"/>
+    </svg>
+    <div class="nevoa longe" data-mouse="10"></div>
+    <svg class="picos perto" data-mouse="18" viewBox="0 0 1600 300" preserveAspectRatio="none">
+      <path d="M0 300V200l90-80 50 50 80-110 60 100 70-40 90 120 70-70 60 40 100-140 70 120 50-30 80 90 70-110 60 70 90-60 70 110 60-80 80 60 90-130 70 120 60-40 70 90V300z"/>
+    </svg>
+    <div class="nevoa perto" data-mouse="26"></div>
+  </div>
+  </div>
+  <div class="heroi-conteudo">
+    <h1 id="titulo-heroi" class="logo" data-mouse="-6">
+      <img src="media/ui/logo.webp" alt="The Death Life" width="915" height="627">
+    </h1>
+    <p class="chamada">Ceife a horda. Forje a sua foice. Atravesse o Reino dos Mortos.</p>
+    <div class="acoes">
+      <a class="botao-portal chama" href="#baixar" data-loja>
+        <span>Comprar no itch.io</span><small>Windows · compra ou chave</small>
+      </a>
+      <a class="fita chama" href="#trailer">Ver o trailer</a>
+    </div>
+    <ul class="selos" aria-label="Destaques">
+      <li>Roguelike de ação</li>
+      <li>Mundo aberto assombrado</li>
+      <li>Co-op online de 2 a 4</li>
+    </ul>
+  </div>
+  <a class="ampulheta" href="#trailer" aria-label="Descer até o trailer">
+    <svg viewBox="0 0 40 64" aria-hidden="true">
+      <defs>
+        <clipPath id="vidro-cima"><path d="M9 8h22c0 10-8 16-11 22-3-6-11-12-11-22z"/></clipPath>
+        <clipPath id="vidro-baixo"><path d="M20 34c3 6 11 12 11 22H9c0-10 8-16 11-22z"/></clipPath>
+      </defs>
+      <path class="moldura" d="M5 4h30M5 60h30M8 4c0 13 9 19 12 28-3 9-12 15-12 28M32 4c0 13-9 19-12 28 3 9 12 15 12 28"/>
+      <g clip-path="url(#vidro-cima)"><rect class="areia cima" x="6" y="8" width="28" height="24"/></g>
+      <g clip-path="url(#vidro-baixo)"><rect class="areia baixo" x="6" y="34" width="28" height="24"/></g>
+      <line class="fio" x1="20" y1="30" x2="20" y2="58"/>
+    </svg>
+  </a>
+</section>
+
+<section class="trailer" id="trailer" aria-labelledby="titulo-trailer">
+  <h2 id="titulo-trailer" class="sr">Trailer</h2>
+  <div class="moldura-video folha revelar">
+    <video controls preload="none" playsinline poster="media/trailer-poster.jpg">
+      <source src="media/trailer.mp4" type="video/mp4">
+      Seu navegador não toca vídeo.
+    </video>
+  </div>
+</section>
+
+<section class="secao" id="jogo" aria-labelledby="titulo-jogo">
+  <h2 id="titulo-jogo" class="titulo-placa revelar">O jogo</h2>
+  <p class="intro revelar">Você é a Morte. Ceife almas numa expedição de mundo aberto, desça por masmorras que mudam a cada partida, quebre a guarda dos chefes e volte ao santuário para forjar uma foice nova, peça por peça.</p>
+  <img class="ornamento revelar" src="media/ui/ornamento.webp" alt="" width="820" height="106" loading="lazy">
+
+  <article class="capitulo" id="expedicao">
+    <figure class="tela folha revelar">
+      <video data-loop muted loop playsinline preload="none" poster="media/loops/expedicao.jpg" aria-label="A horda de mortos cercando o ceifador, vista de vários ângulos">
+        <source src="media/loops/expedicao.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <div class="capitulo-texto">
+      <p class="numeral revelar" aria-hidden="true">I</p>
+      <h3 class="revelar">A expedição</h3>
+      <p class="lema revelar">Cada badalada traz uma horda maior.</p>
+      <p class="revelar">Atravesse um mundo gerado a cada viagem, com vilas assombradas, castelos, pedras de vigília e santuários. Cada partida sorteia dádivas, agouros e passivas que se combinam, e descobrir as sinergias é com você.</p>
+    </div>
+  </article>
+
+  <article class="capitulo" id="masmorras">
+    <figure class="tela folha revelar">
+      <video data-loop muted loop playsinline preload="none" poster="media/loops/masmorra.jpg" aria-label="Masmorras: a sala do feixe vista do alto e do chão, e a sala em etapas">
+        <source src="media/loops/masmorra.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <div class="capitulo-texto">
+      <p class="numeral revelar" aria-hidden="true">II</p>
+      <h3 class="revelar">As masmorras</h3>
+      <p class="lema revelar">Os poços de almas levam para baixo.</p>
+      <p class="revelar">Masmorras procedurais com puzzles de verdade: guie o feixe de almas pelos espelhos, acenda braseiros, toque sinos, puxe correntes e atravesse as salas em etapas separadas pelos véus violeta.</p>
+    </div>
+  </article>
+
+  <article class="capitulo forja" id="forja">
+    <svg class="foice-deco" data-parallax="-0.12" viewBox="0 0 200 320" aria-hidden="true">
+      <path d="M96 318 112 92l8 2-14 224z"/>
+      <path d="M110 96C98 52 62 20 8 10c40 16 70 42 84 78-26-20-58-28-92-22 46 6 80 22 100 44z"/>
+      <path d="m104 82 12-8 10 8-12 8z"/>
+    </svg>
+    <figure class="tela folha revelar">
+      <video data-loop muted loop playsinline preload="none" poster="media/loops/forja.jpg" aria-label="A forja: o altar montando a foice, o martelo na bigorna e o metal vazando">
+        <source src="media/loops/forja.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <div class="capitulo-texto">
+      <p class="numeral revelar" aria-hidden="true">III</p>
+      <h3 class="revelar">A forja</h3>
+      <p class="lema revelar">A foice é montada por você.</p>
+      <p class="revelar">Três bancadas, três minigames. Cada peça muda o alcance, o dano, a velocidade e o rastro do golpe.</p>
+      <ol class="etapas revelar">
+        <li><span>I</span> <b>Lâmina</b>: funda, vaze no molde, martele no ritmo e afie o fio.</li>
+        <li><span>II</span> <b>Cabo</b>: no torno, entalhe cada anel sem resvalar.</li>
+        <li><span>III</span> <b>Cristal</b>: alinhe a runa com a luz e lapide as facetas.</li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="capitulo" id="chefes-capitulo">
+    <figure class="tela folha revelar">
+      <video data-loop muted loop playsinline preload="none" poster="media/loops/chefes.jpg" aria-label="Os chefes: o Ossário, o Coro e o titã da Vigília">
+        <source src="media/loops/chefes.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <div class="capitulo-texto">
+      <p class="numeral revelar" aria-hidden="true">IV</p>
+      <h3 class="revelar">Os chefes</h3>
+      <p class="lema revelar">Fora da brecha, nenhum golpe passa.</p>
+      <p class="revelar">Cada chefe tem uma guarda e um jeito próprio de ser vencido. Leia os ataques, abra a guarda e acerte o ponto fraco, até a Vigília, o titã que vela o fim da expedição.</p>
+    </div>
+  </article>
+
+  <article class="capitulo" id="coop">
+    <figure class="tela folha revelar">
+      <video data-loop muted loop playsinline preload="none" poster="media/loops/coop.jpg" aria-label="O santuário da Rotunda e o portal">
+        <source src="media/loops/coop.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <div class="capitulo-texto">
+      <p class="numeral revelar" aria-hidden="true">V</p>
+      <h3 class="revelar">Com amigos</h3>
+      <p class="lema revelar">De 2 a 4 ceifadores.</p>
+      <p class="revelar">Pelo menu "Jogar com amigos", um hospeda e os outros entram. A horda, as masmorras, a forja e a Vigília ficam para todos.</p>
+    </div>
+  </article>
+</section>
+
+<section class="secao" id="chefes" aria-labelledby="titulo-chefes">
+  <h2 id="titulo-chefes" class="titulo-placa revelar">Chefes</h2>
+  <p class="intro revelar">Quatro guardas, quatro jeitos de quebrá-las.</p>
+  <div class="chefes">
+    <article class="chefe folha revelar">
+      <img src="media/prints/ossario-p.webp" alt="O Ossário na arena de ossos" loading="lazy" width="800" height="450">
+      <div>
+        <h3>Ossário</h3>
+        <p class="lema">Uma montanha de ossos com punhos de pedra.</p>
+        <p>Canse-o com golpes em falso ou derrube um pilar no braço cravado para abrir a brecha.</p>
+      </div>
+    </article>
+    <article class="chefe folha revelar">
+      <img src="media/prints/afogada-p.webp" alt="A Afogada disparando o jato de água" loading="lazy" width="800" height="450">
+      <div>
+        <h3>Afogada</h3>
+        <p class="lema">Ela cospe o rio inteiro.</p>
+        <p>Desvie do jato de água, apague as três velas da poça e acerte a lanterna.</p>
+      </div>
+    </article>
+    <article class="chefe folha revelar">
+      <img src="media/prints/coro-p.webp" alt="O Coro cantando no salão" loading="lazy" width="800" height="450">
+      <div>
+        <h3>Coro</h3>
+        <p class="lema">Vozes que ferem.</p>
+        <p>Cale quem canta ou rebata duas notas seguidas de volta para o coro.</p>
+      </div>
+    </article>
+    <article class="chefe folha revelar">
+      <img src="media/prints/vigilia-p.webp" alt="O titã da Vigília erguendo-se do mar de almas" loading="lazy" width="800" height="450">
+      <div>
+        <h3>Vigília</h3>
+        <p class="lema">O titã que vela o fim da expedição.</p>
+        <p>Prenda a mão, corte os tentáculos e quebre o banquete para chegar ao coração.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="secao" id="galeria" aria-labelledby="titulo-galeria">
+  <h2 id="titulo-galeria" class="titulo-placa revelar">Galeria</h2>
+  <ul class="galeria" data-galeria></ul>
+</section>
+
+<section class="secao baixar" id="baixar" aria-labelledby="titulo-baixar">
+  <div class="portal" aria-hidden="true" data-parallax="0.08">
+    <canvas class="vortice"></canvas>
+    <img src="media/ui/portal.webp" alt="" width="720" height="720" loading="lazy">
+  </div>
+  <div class="baixar-texto">
+    <h2 id="titulo-baixar" class="titulo-placa revelar">Atravesse</h2>
+    <p class="intro revelar">The Death Life está no itch.io. Lá você compra o jogo ou resgata a sua chave de acesso e baixa. Depois, ele se atualiza sozinho pelo menu.</p>
+    <a class="botao-portal chama grande revelar" href="#baixar" data-loja>
+      <span>Comprar no itch.io</span><small>compra ou resgate de chave</small>
+    </a>
+    <div class="requisitos folha revelar">
+      <h3>Requisitos</h3>
+      <dl>
+        <div><dt>Sistema</dt><dd>Windows 10 ou 11, 64 bits</dd></div>
+        <div><dt>Placa de vídeo</dt><dd>Com Vulkan 1.0 ou Direct3D 12 (GTX 900, RX 400 ou mais nova)</dd></div>
+        <div><dt>Recomendado</dt><dd>GTX 1060 ou RTX 2060, 8 GB de RAM</dd></div>
+        <div><dt>Espaço</dt><dd>Cerca de 2 GB</dd></div>
+        <div><dt>Controle</dt><dd>Teclado e mouse, Xbox ou PlayStation</dd></div>
+        <div><dt>Co-op</dt><dd>Online, de 2 a 4 jogadores</dd></div>
+      </dl>
+      <p class="nota">Preset Desempenho nas Opções para máquinas mais modestas.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <img class="ornamento" src="media/ui/ornamento.webp" alt="" width="820" height="106" loading="lazy">
+  <img class="rodape-icone" src="media/ui/icone-capuz.webp" alt="" width="64" height="64" loading="lazy">
+  <p class="rodape-nome">The Death Life</p>
+  <p>Um jogo de Deimox · feito com Godot</p>
+  <p class="links">
+    <a href="#baixar" data-loja>Página no itch.io</a>
+    <a href="#inicio">Voltar ao topo</a>
+  </p>
+  <p class="creditos">Títulos na Foice, tipografia própria do jogo; texto na Grenze (SIL Open Font License). © 2026 Deimox.</p>
+</footer>
+
+<dialog class="visor" aria-label="Imagem ampliada">
+  <form method="dialog"><button class="fechar" aria-label="Fechar">×</button></form>
+  <img alt="">
+  <p class="legenda"></p>
+</dialog>
+
+<script src="js/loja.js" defer></script>
+<script src="js/efeitos.js" defer></script>
+<script src="js/portal.js" defer></script>
+</body>
+</html>
