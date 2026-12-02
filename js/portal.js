@@ -46,12 +46,11 @@ void main(){
   float fio = step(0.93, fract(ang * 1.5915 * 3.0 + t * 0.25 + r * 1.7)) * smoothstep(0.55, 0.95, r);
   col = mix(col, alma, fio * 0.6);
   // Borda acesa junto à pedra e poço escuro no centro.
-  float borda = step(0.965, r);
-  col = mix(col, core, borda * 0.8);
+
   float poco = 1.0 - smoothstep(0.0, 0.55, r);
   col *= 1.0 - poco * 0.9;
   // A arte do portal aparece por trás: o vórtice soma luz (mix-blend screen).
-  float a = smoothstep(1.0, 0.97, r) * 0.5;
+  float a = smoothstep(1.0, 0.8, r) * (0.12 + 0.18 * smoothstep(0.2, 0.75, r));
   gl_FragColor = vec4(col * a, a);
 }`;
 

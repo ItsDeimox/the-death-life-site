@@ -43,7 +43,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* Seleção na tinta do jogo: lilás com a tinta clara, nunca o azul do sistema. */
 ::selection { background: rgba(176, 124, 255, 0.55); color: #fff; text-shadow: none; }
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; overflow-x: clip; }
+/* Nada passa da largura da tela (as faixas de névoa saem dos lados de
+   propósito): corta só na horizontal, sem criar rolagem nem quebrar o fixo. */
+main { overflow-x: clip; }
 body {
   margin: 0;
   background:
@@ -55,7 +58,7 @@ body {
   font-family: var(--texto);
   font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 img, video { max-width: 100%; height: auto; display: block; }
 a { color: var(--tinta); }
@@ -564,10 +567,15 @@ nav .fita { margin-left: 0.6rem; }
 }
 @keyframes pulsa { 50% { opacity: 0.55; transform: scale(0.94); } }
 .portal img { position: relative; z-index: 1; width: 100%; animation: flutua 7s ease-in-out infinite; }
+/* O vórtice fica só dentro do anel ciano da arte (menu_portal_almas.png:
+   centro 47,9% x 51,8%, raio interno 36,2% da largura), com a borda desfeita
+   antes do anel e bem sutil, para não lavar a pintura. */
 .portal .vortice {
-  position: absolute; inset: 9%; width: 82%; height: 82%;
+  position: absolute; left: 12.6%; top: 16.5%; width: 70.5%; height: 70.5%;
   z-index: 2; border-radius: 50%;
-  mix-blend-mode: screen;
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 97%);
+  mask: radial-gradient(closest-side, #000 72%, transparent 97%);
+  mix-blend-mode: screen; opacity: 0.55;
   pointer-events: none;
   animation: flutua 7s ease-in-out infinite;
 }
@@ -617,23 +625,71 @@ nav .fita { margin-left: 0.6rem; }
   .numeral { font-size: 3.6rem; }
 }
 @media (max-width: 860px) {
+  /* Botão do menu: uma placa de pedra chanfrada (borda reta, como as peças
+     do jogo), aro lilás e três traços de tinta afinados nas pontas, como
+     lâminas. Aberto, os traços viram um X e o aro acende em ciano. */
   .menu-botao {
-    display: grid; gap: 5px; place-content: center;
-    width: 2.8rem; height: 2.8rem;
-    background: var(--folha); border: 1px solid var(--folha-borda); border-radius: 3px; cursor: pointer;
+    --chanfro: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+    position: relative; flex: none;
+    display: grid; gap: 5px; place-content: center; justify-items: end;
+    width: 2.9rem; height: 2.9rem; padding: 0;
+    background: none; border: 0; cursor: pointer;
+    filter: drop-shadow(0 0 6px rgba(176, 124, 255, 0.45));
+    transition: filter 0.25s, transform 0.25s var(--curva);
   }
-  .menu-botao i { display: block; width: 1.3rem; height: 2px; background: var(--tinta); }
+  .menu-botao::before, .menu-botao::after { content: ""; position: absolute; clip-path: var(--chanfro); }
+  .menu-botao::before { inset: 0; background: linear-gradient(150deg, #c9a6ff, var(--folha-borda) 45%, #2c2238 60%, var(--brilho)); transition: background 0.25s; }
+  .menu-botao::after { inset: 1.5px; background: var(--fibra), radial-gradient(circle at 50% 35%, var(--folha-alta), var(--folha) 70%, #15101c); }
+  .menu-botao i {
+    position: relative; z-index: 1; display: block; width: 1.4rem; height: 3px;
+    background: linear-gradient(90deg, #c9b8dc, var(--tinta) 40%, #fff);
+    clip-path: polygon(0 50%, 12% 0, 100% 15%, 100% 85%, 12% 100%);
+    box-shadow: 0 0 6px var(--brilho);
+    transition: transform 0.3s var(--curva), opacity 0.2s, width 0.3s var(--curva);
+  }
+  .menu-botao i:nth-of-type(2) { width: 1rem; }
+  .menu-botao i:nth-of-type(3) { width: 1.2rem; }
+  .menu-botao:hover, .menu-botao:focus-visible { filter: drop-shadow(0 0 8px rgba(176, 124, 255, 0.8)) drop-shadow(0 0 18px rgba(130, 70, 220, 0.4)); transform: translateY(-1px); }
+  .menu-botao[aria-expanded="true"] { filter: drop-shadow(0 0 8px rgba(111, 240, 224, 0.6)); }
+  .menu-botao[aria-expanded="true"]::before { background: linear-gradient(150deg, var(--alma), var(--folha-borda) 45%, #2c2238 60%, var(--alma)); }
+  .menu-botao[aria-expanded="true"] i { width: 1.4rem; }
+  .menu-botao[aria-expanded="true"] i:nth-of-type(1) { transform: translateY(8px) rotate(45deg); }
+  .menu-botao[aria-expanded="true"] i:nth-of-type(2) { opacity: 0; transform: scaleX(0.2); }
+  .menu-botao[aria-expanded="true"] i:nth-of-type(3) { transform: translateY(-8px) rotate(-45deg); }
+  /* O painel aberto: a mesma folha noturna, chanfrada, com aro lilás, o
+     ornamento das campânulas no topo e os links na fonte gótica do jogo. */
   nav {
-    position: absolute; top: 100%; right: 0.8rem; left: 0.8rem;
-    flex-direction: column; align-items: stretch; gap: 0.3rem;
-    padding: 0.8rem;
-    background: var(--fibra), var(--folha); border: 1px solid var(--folha-borda);
+    --chanfro: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    position: absolute; top: calc(100% + 0.2rem); right: 0.8rem; left: 0.8rem;
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding: 2.3rem 1.1rem 1.2rem;
+    isolation: isolate;
+    clip-path: var(--chanfro);
+    background: linear-gradient(160deg, #c9a6ff, var(--folha-borda) 30%, #2c2238 70%, var(--brilho));
     transform: translateY(-12px); opacity: 0; visibility: hidden;
-    transition: opacity 0.2s, transform 0.2s var(--curva), visibility 0.2s;
+    transition: opacity 0.2s, transform 0.25s var(--curva), visibility 0.2s;
+  }
+  nav::before {
+    content: ""; position: absolute; inset: 1.5px; z-index: -1;
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+    background: var(--fibra), radial-gradient(ellipse at 50% 0, rgba(176, 124, 255, 0.22), transparent 60%), linear-gradient(#211a2b, #15101c);
+  }
+  nav::after {
+    content: ""; position: absolute; top: 0.55rem; left: 50%; width: min(15rem, 70%); height: 1.6rem;
+    transform: translateX(-50%);
+    background: url("../media/ui/ornamento.webp") center / contain no-repeat;
+    opacity: 0.85; filter: drop-shadow(0 0 6px rgba(176, 124, 255, 0.5));
   }
   nav.aberto { transform: none; opacity: 1; visibility: visible; }
-  nav .foco { padding: 0.75rem 1rem; }
-  nav .fita { margin: 0.4rem 0 0; }
+  nav .foco {
+    padding: 0.7rem 0.6rem; text-align: center;
+    font-family: var(--gotica); font-size: 1.55rem; line-height: 1.1;
+    color: var(--tinta-dim);
+    border-bottom: 1px solid transparent;
+    border-image: linear-gradient(90deg, transparent, rgba(176, 124, 255, 0.45), transparent) 1;
+  }
+  nav .foco:hover, nav .foco:focus-visible, nav .foco[aria-current="true"] { color: var(--tinta); text-shadow: var(--tinta-contorno), var(--halo); }
+  nav .fita { margin: 1rem auto 0; }
   .heroi { padding-bottom: 9rem; }
   .selos { font-size: 0.9rem; gap: 0.3rem 1rem; }
   .chefes { grid-template-columns: 1fr; }

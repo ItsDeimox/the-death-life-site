@@ -21,25 +21,25 @@
   // ------------------------------------------------------------ galeria
   // Os prints ficam em media/prints/<id>.webp (2560x1440) e <id>-p.webp (miniatura).
   const PRINTS = [
-    ["horda", "A horda cerca o ceifador na expedição"],
-    ["vila", "Vila assombrada vista do alto"],
-    ["feixe", "Masmorra: o feixe de almas e os espelhos"],
-    ["horda-cima", "Uma onda de mortos atravessa o campo"],
-    ["castelo", "O castelo do Reino dos Mortos"],
+    ["horda", "A Horda"],
+    ["vila", "Vila Assombrada"],
+    ["feixe", "Feixe de Almas"],
+    ["horda-cima", "Expedição"],
+    ["castelo", "Castelo"],
     ["vigilia", "Vigília"],
-    ["forja", "Forja: martelando a lâmina na bigorna"],
-    ["forja-vazando", "Forja: o metal vazando no molde"],
-    ["etapas", "Sala em etapas, separada pelos véus violeta"],
-    ["afogada", "Afogada e o jato de água"],
-    ["montagem", "O altar da forja: montando a foice peça por peça"],
-    ["cabo", "Bancada do cabo: o torno"],
-    ["cristal", "Lapidação do cristal"],
-    ["forja-afiar", "Forja: afiando o fio no rebolo"],
-    ["feixe-espelho", "A sala do feixe vista do alto"],
+    ["forja", "Forja"],
+    ["forja-vazando", "Molde"],
+    ["etapas", "Masmorra"],
+    ["afogada", "Afogada"],
+    ["montagem", "Mesa de Montagem"],
+    ["cabo", "Torno"],
+    ["cristal", "Cristal"],
+    ["forja-afiar", "Rebolo"],
+    ["feixe-espelho", "Espelho"],
     ["ossario", "Ossário"],
     ["coro", "Coro"],
-    ["vigilia-mare", "A maré de almas da Vigília"],
-    ["santuario", "O santuário da Rotunda"],
+    ["vigilia-mare", "Maré de Almas"],
+    ["santuario", "Rotunda"],
   ];
   const lista = document.querySelector("[data-galeria]");
   const visor = document.querySelector(".visor");
@@ -124,7 +124,7 @@
     const meio = innerHeight * 0.4;
     let atual = -1;
     secoes.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= meio) atual = i; });
-    // "Requisitos" e "Comprar" apontam para a mesma seção: só marca perto do fim.
+    // "Requisitos" e "Adquirir" apontam para a mesma seção: só marca perto do fim.
     links.forEach((a, i) => a.toggleAttribute("aria-current", i === atual));
     links.forEach((a) => { if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "true"); });
   }
