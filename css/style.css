@@ -118,7 +118,6 @@ h1, h2, h3 {
   background:
     radial-gradient(60% 70% at 50% 75%, rgba(255, 220, 255, 0.5), transparent 60%),
     radial-gradient(70% 90% at 50% 70%, rgba(176, 124, 255, 0.75), rgba(110, 50, 200, 0.25) 55%, transparent 72%);
-  filter: blur(6px);
   opacity: 0;
   transform: scale(0.85);
   transition: opacity 0.18s, transform 0.18s var(--curva);
@@ -172,8 +171,8 @@ h1, h2, h3 {
 .foco:hover::after, .foco:focus-visible::after, .foco[aria-current="true"]::after {
   opacity: 1;
   transform: scale(1);
-  animation: tufos 0.7s steps(4) infinite;
 }
+.foco:hover::after, .foco:focus-visible::after { animation: tufos 0.7s steps(4) infinite; }
 .foco:hover::before, .foco:focus-visible::before, .foco[aria-current="true"]::before { transform: scaleX(1); }
 @keyframes tufos {
   0%, 100% { background-size: 30px 18px, 30px 18px, 30px 18px, 30px 18px; }
@@ -283,23 +282,40 @@ nav .fita { margin-left: 0.6rem; }
 .picos.perto { height: 18%; fill: #0c0716; opacity: 1; }
 /* Névoa espectral: duas camadas sem emenda, em velocidades diferentes. */
 .nevoa {
+  --passo: 1024px;
   position: absolute; left: -10%; right: -10%; bottom: 0; height: 38%;
-  background: url("../media/ui/nevoa.png") 0 100% / 1024px 100% repeat-x;
+  overflow: hidden;
   opacity: 0.4;
+}
+.nevoa::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--passo)); right: 0;
+  background: url("../media/ui/nevoa.png") 0 100% / var(--passo) 100% repeat-x;
+  will-change: transform;
   animation: deriva 70s linear infinite;
 }
-.nevoa.perto { height: 24%; bottom: -4%; opacity: 0.55; background-size: 1400px 100%; animation-duration: 42s; animation-direction: reverse; }
-@keyframes deriva { to { background-position: 1024px 100%; } }
-.nevoa.perto { animation-name: deriva-perto; }
-@keyframes deriva-perto { to { background-position: 1400px 100%; } }
+.nevoa.perto { --passo: 1400px; height: 24%; bottom: -4%; opacity: 0.55; }
+.nevoa.perto::before { animation-name: deriva-perto; animation-duration: 42s; animation-direction: reverse; }
+@keyframes deriva { to { transform: translate3d(1024px, 0, 0); } }
+@keyframes deriva-perto { to { transform: translate3d(1400px, 0, 0); } }
 
 .heroi-conteudo { position: relative; z-index: 2; text-align: center; max-width: 62rem; }
-.logo { margin: 0 auto; width: min(660px, 86vw); will-change: transform; }
-.logo img { width: 100%; animation: respira 4.5s ease-in-out infinite, nasce 1.4s var(--curva) both; }
+.logo { position: relative; margin: 0 auto; width: min(660px, 86vw); will-change: transform; }
+.logo img {
+  position: relative; width: 100%;
+  filter: drop-shadow(0 0 10px rgba(176, 124, 255, 0.5)) drop-shadow(0 0 40px rgba(110, 50, 200, 0.35));
+  animation: nasce 1.4s var(--curva) both;
+}
+/* O brilho que respira é um halo atrás do logo: anima só a opacidade. */
+.logo::before {
+  content: ""; position: absolute; inset: 8% 6%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(176, 124, 255, 0.4), rgba(111, 240, 224, 0.08) 70%, transparent);
+  opacity: 0.5;
+  will-change: opacity;
+  animation: respira 4.5s ease-in-out infinite;
+}
 /* Brilho espectral do logo: o halo pulsa como o crânio dos painéis (UIKit.breathe). */
 @keyframes respira {
-  0%, 100% { filter: drop-shadow(0 0 10px rgba(176, 124, 255, 0.45)) drop-shadow(0 0 40px rgba(110, 50, 200, 0.35)); }
-  50% { filter: drop-shadow(0 0 16px rgba(176, 124, 255, 0.75)) drop-shadow(0 0 60px rgba(111, 240, 224, 0.18)); }
+  50% { opacity: 1; }
 }
 @keyframes nasce { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
 .chamada {
@@ -358,9 +374,10 @@ nav .fita { margin-left: 0.6rem; }
   transform: translate(-50%, -50%) rotate(45deg);
   background: var(--alma);
   box-shadow: 0 0 6px var(--alma), 0 0 16px rgba(111, 240, 224, 0.6);
+  will-change: opacity;
   animation: gema 3.2s ease-in-out infinite;
 }
-@keyframes gema { 50% { opacity: 0.55; box-shadow: 0 0 3px var(--alma); } }
+@keyframes gema { 50% { opacity: 0.5; } }
 .botao-portal small {
   color: var(--alma); font-size: 0.85rem; line-height: 1.2; letter-spacing: 0.06em;
   text-shadow: var(--tinta-contorno);
@@ -399,12 +416,7 @@ nav .fita { margin-left: 0.6rem; }
 .ampulheta svg { width: 100%; overflow: visible; }
 .ampulheta .moldura { fill: none; stroke: var(--tinta-dim); stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(176, 124, 255, 0.7)); }
 .ampulheta .areia { fill: var(--alma); filter: drop-shadow(0 0 3px var(--alma)); }
-.ampulheta .areia.cima { animation: esvazia 6s linear infinite; }
-.ampulheta .areia.baixo { animation: enche 6s linear infinite; }
-.ampulheta .fio { stroke: var(--alma); stroke-width: 1.2; stroke-dasharray: 2 3; animation: escorre 0.5s linear infinite; }
-@keyframes esvazia { 0% { transform: translateY(0); } 85%, 100% { transform: translateY(24px); } }
-@keyframes enche { 0% { transform: translateY(24px); } 85%, 100% { transform: translateY(0); } }
-@keyframes escorre { to { stroke-dashoffset: -5; } }
+.ampulheta .fio { stroke: var(--alma); stroke-width: 1.2; stroke-dasharray: 2 3; }
 @keyframes vira { 0%, 86% { transform: rotate(0); } 96%, 100% { transform: rotate(180deg); } }
 
 /* ------------------------------------------------------------ seções */
@@ -421,12 +433,10 @@ nav .fita { margin-left: 0.6rem; }
   -webkit-mask-composite: source-in;
   mask: linear-gradient(transparent, #000 35%, #000 65%, transparent), linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
   mask-composite: intersect;
-  animation: deriva-secao 90s linear infinite;
 }
-.secao:nth-of-type(even)::before { animation-direction: reverse; opacity: 0.12; }
+.secao:nth-of-type(even)::before { opacity: 0.12; background-position: 520px 50%; }
 /* Logo abaixo do herói a névoa é mais densa: cobre a passagem do vídeo para a folha. */
 .trailer::before { top: -13rem; height: 20rem; opacity: 0.3; }
-@keyframes deriva-secao { to { background-position: 1100px 50%; } }
 /* Placa de título com o crânio (heading_noite.png). */
 .titulo-placa {
   display: grid; place-items: center;
@@ -459,8 +469,7 @@ nav .fita { margin-left: 0.6rem; }
 /* Luz espectral atrás da tela, que acende quando o capítulo entra. */
 .tela::after {
   content: ""; position: absolute; inset: 8% -4% -10%; z-index: -1;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(176, 124, 255, 0.35), transparent 70%);
-  filter: blur(30px);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(176, 124, 255, 0.3), transparent 75%);
   opacity: 0; transition: opacity 1.2s;
 }
 .tela.visto::after { opacity: 1; }
@@ -536,8 +545,8 @@ nav .fita { margin-left: 0.6rem; }
 .portal { position: relative; aspect-ratio: 1; width: 100%; max-width: 34rem; margin: 0 auto; }
 .portal::before {
   content: ""; position: absolute; inset: -12%;
-  background: radial-gradient(closest-side, rgba(176, 124, 255, 0.35), transparent);
-  filter: blur(20px);
+  background: radial-gradient(closest-side, rgba(176, 124, 255, 0.3), transparent);
+  will-change: transform, opacity;
   animation: pulsa 4.5s ease-in-out infinite;
 }
 @keyframes pulsa { 50% { opacity: 0.55; transform: scale(0.94); } }

@@ -100,7 +100,7 @@
           video.pause();
         }
       }
-    }, { rootMargin: "120px 0px" });
+    }, { threshold: 0.2 });
     loops.forEach((v) => olhoVideo.observe(v));
   }
 
@@ -141,10 +141,14 @@
       alvoY = e.clientY / innerHeight - 0.5;
     }, { passive: true });
   }
+  let ultY = -1, ultMx = 9, ultMy = 9;
   function parallax() {
     mx += (alvoX - mx) * 0.06;
     my += (alvoY - my) * 0.06;
     const y = scrollY;
+    // Parado (sem rolar e com o mouse assentado), não mexe em estilo nenhum.
+    if (y === ultY && Math.abs(mx - ultMx) < 0.0005 && Math.abs(my - ultMy) < 0.0005) return;
+    ultY = y; ultMx = mx; ultMy = my;
     if (y < innerHeight * 1.2) {
       // O fundo do herói desce mais devagar que a página (sobe a profundidade).
       fundo.style.transform = `translate3d(${mx * -18}px, ${y * 0.35 + my * -12}px, 0) scale(1.04)`;
@@ -153,15 +157,18 @@
         el.style.transform = `translate3d(${mx * f}px, ${my * f * 0.5 + y * f * 0.004}px, 0)` + (el.classList.contains("lua") ? " rotate(-20deg)" : "");
       }
     }
-    for (const el of pelaRolagem) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+    // Lê todas as posições antes de escrever (sem layout forçado no meio).
+    // A posição vem do pai, que não se move com o próprio parallax.
+    const caixas = pelaRolagem.map((el) => el.parentElement.getBoundingClientRect());
+    pelaRolagem.forEach((el, i) => {
+      const r = caixas[i];
+      if (r.bottom < -200 || r.top > innerHeight + 200) return;
       const d = r.top + r.height / 2 - innerHeight / 2;
       const f = parseFloat(el.dataset.parallax);
       el.style.transform = el.classList.contains("foice-deco")
         ? `translate3d(0, ${d * f}px, 0) rotate(${d * -0.02}deg)`
         : `translate3d(0, ${d * f}px, 0)`;
-    }
+    });
   }
 
   let tique = false;
@@ -230,17 +237,19 @@
   function quantos() {
     // Mais brasas no herói; no resto da página só a poeira, os losangos e as almas.
     const area = (w * h) / 14000;
-    const noHeroi = heroi.getBoundingClientRect().bottom > h * 0.3;
+    noHeroi = heroi.getBoundingClientRect().bottom > h * 0.3;
+    // Máquina fraca (poucos núcleos ou pouca memória): metade de tudo.
+    const k = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ? 0.5 : 1;
     return {
-      brasa: Math.min(noHeroi ? 80 : 14, Math.round(area * (noHeroi ? 0.75 : 0.15))),
-      alma: Math.min(10, Math.round(area * 0.08)),
-      losango: Math.min(22, Math.round(area * 0.18)),
-      poeira: Math.min(70, Math.round(area * 0.6)),
+      brasa: Math.round(k * Math.min(noHeroi ? 55 : 12, Math.round(area * (noHeroi ? 0.5 : 0.12)))),
+      alma: Math.round(k * Math.min(8, Math.round(area * 0.07))),
+      losango: Math.round(k * Math.min(18, Math.round(area * 0.15))),
+      poeira: Math.round(k * Math.min(45, Math.round(area * 0.4))),
     };
   }
 
   function ajusta() {
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    dpr = Math.min(devicePixelRatio || 1, 1.25);
     w = innerWidth; h = innerHeight;
     tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -267,12 +276,16 @@
     ctx.fill();
   }
 
+  let noHeroi = true, pula = false;
   function quadro(agora) {
     if (!ativo) return;
+    parallax();
+    // Fora do herói há poucas partículas e elas são lentas: 30 quadros bastam.
+    pula = !pula;
+    if (!noHeroi && pula) { requestAnimationFrame(quadro); return; }
     const dt = Math.min((agora - ultimo) / 1000 || 0, 0.05);
     ultimo = agora;
     t += dt;
-    parallax();
     ctx.clearRect(0, 0, w, h);
     ctx.globalCompositeOperation = "lighter";
     for (let i = parts.length - 1; i >= 0; i--) {
