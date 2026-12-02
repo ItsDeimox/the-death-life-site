@@ -40,7 +40,7 @@
   </filter>
 </svg>
 
-<!-- Brasas, almas, losangos de luz e poeira espectral: uma tela só, atrás de tudo. -->
+<!-- Brasas, almas, fogos-fátuos e poeira espectral: uma tela só, atrás de tudo. -->
 <canvas class="particulas" aria-hidden="true"></canvas>
 
 <header class="topo" id="topo">
@@ -72,7 +72,25 @@
   </div>
   <div class="veu" aria-hidden="true"></div>
   <div class="ceu" aria-hidden="true">
-    <span class="lua" data-mouse="-14"></span>
+    <!-- Redemoinho das Almas: no Reino não há lua; quem ilumina o céu é a
+         espiral de almas, com o olho escuro e a íris acesa (docs/ambiente.md). -->
+    <div class="redemoinho" data-mouse="-14">
+      <svg class="rd-halo" viewBox="-6 -6 112 112">
+        <circle cx="50" cy="50" r="54" fill="url(#rd-luz)"/>
+        <defs><radialGradient id="rd-luz"><stop offset="0.3" stop-color="#b07cff" stop-opacity="0.45"/><stop offset="1" stop-color="#b07cff" stop-opacity="0"/></radialGradient></defs>
+        <polygon points="50,6 81,19 94,50 81,81 50,94 19,81 6,50 19,19" fill="none" stroke="#b07cff" stroke-opacity="0.35" stroke-width="1.2"/>
+        <polygon points="50,0 85,15 100,50 85,85 50,100 15,85 0,50 15,15" fill="none" stroke="#6ff0e0" stroke-opacity="0.2" stroke-width="0.8"/>
+      </svg>
+      <svg class="rd-bracos" viewBox="-6 -6 112 112">
+        <path d="M68.3 50.0 L71.4 58.3 L70.3 68.6 L64.2 78.9 L53.1 86.6 L38.3 89.7 L21.9 86.4 L6.6 76.1 L7.7 75.5 L23.3 84.6 L39.3 86.5 L52.8 82.2 L61.8 74.0 L65.5 64.2 L64.3 55.6 L59.6 50.0Z" fill="#6ff0e0"/>
+        <path d="M40.8 65.9 L32.1 64.4 L23.7 58.3 L17.9 47.8 L16.7 34.4 L21.5 20.0 L32.5 7.5 L49.1 -0.6 L49.1 0.6 L33.4 9.6 L23.8 22.4 L20.7 36.3 L23.4 48.2 L30.0 56.3 L38.0 59.6 L45.2 58.4Z" fill="#b07cff"/>
+        <path d="M40.8 34.1 L46.5 27.3 L56.0 23.1 L67.9 23.3 L80.2 29.0 L90.2 40.3 L95.6 56.2 L94.3 74.5 L93.2 73.9 L93.3 55.8 L87.0 41.1 L76.6 31.5 L64.9 27.8 L54.6 29.5 L47.7 34.8 L45.2 41.6Z" fill="#d7b4ff"/>
+      </svg>
+      <svg class="rd-olho" viewBox="-6 -6 112 112">
+        <polygon points="50,35 61,39 65,50 61,61 50,65 39,61 35,50 39,39" fill="#0c0716" stroke="#d7b4ff" stroke-width="1.4"/>
+        <polygon points="50,44 54,46 56,50 54,54 50,56 46,54 44,50 46,46" fill="#6ff0e0"/>
+      </svg>
+    </div>
     <svg class="picos" data-mouse="6" viewBox="0 0 1600 400" preserveAspectRatio="none">
       <path d="M0 400V230l70-110 40 70 60-150 50 120 40-60 70 170 60-90 50 60 80-200 60 140 40-50 60 120 70-160 50 90 60-60 80 170 50-110 60 70 70-190 60 150 40-40 60 110 70-170 50 100 60-30 80 140 40-60 60 100V400z"/>
     </svg>

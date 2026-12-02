@@ -269,15 +269,16 @@ nav .fita { margin-left: 0.6rem; }
 }
 .ceu { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .ceu > * { will-change: transform; }
-.lua {
-  position: absolute; top: 13%; right: 12%;
-  width: clamp(44px, 6vw, 96px); aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset -14px 6px 0 0 #e8ddff;
-  transform: rotate(-20deg);
-  filter: drop-shadow(0 0 18px rgba(200, 170, 255, 0.55));
-  opacity: 0.85;
+/* Redemoinho das Almas, no lugar da lua: halo e olho parados, só os braços
+   giram, e giram o svg inteiro (transform no compositor, sem repintar). */
+.redemoinho {
+  position: absolute; top: 9%; right: 10%;
+  width: clamp(76px, 9vw, 150px); aspect-ratio: 1;
+  opacity: 0.9;
 }
+.redemoinho svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rd-bracos { opacity: 0.85; will-change: transform; animation: gira 46s linear infinite; }
+@keyframes gira { to { transform: rotate(-360deg); } }
 .picos { position: absolute; left: -3%; bottom: -2%; width: 106%; height: 30%; fill: #170b2b; opacity: 0.88; }
 .picos.perto { height: 18%; fill: #0c0716; opacity: 1; }
 /* Névoa espectral: duas camadas sem emenda, em velocidades diferentes. */

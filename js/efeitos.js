@@ -1,5 +1,5 @@
-// The Death Life · efeitos do site: partículas (brasas, almas, losangos de
-// luz e poeira espectral), parallax, loops de vídeo, revelação queimando,
+// The Death Life · efeitos do site: partículas (brasas, almas, fogos-fátuos
+// e poeira espectral), parallax, loops de vídeo, revelação queimando,
 // menu do celular e a galeria com o visor.
 (() => {
   "use strict";
@@ -154,7 +154,7 @@
       fundo.style.transform = `translate3d(${mx * -18}px, ${y * 0.35 + my * -12}px, 0) scale(1.04)`;
       for (const el of peloMouse) {
         const f = parseFloat(el.dataset.mouse);
-        el.style.transform = `translate3d(${mx * f}px, ${my * f * 0.5 + y * f * 0.004}px, 0)` + (el.classList.contains("lua") ? " rotate(-20deg)" : "");
+        el.style.transform = `translate3d(${mx * f}px, ${my * f * 0.5 + y * f * 0.004}px, 0)`;
       }
     }
     // Lê todas as posições antes de escrever (sem layout forçado no meio).
@@ -185,15 +185,15 @@
 
   // ------------------------------------------------------------ partículas
   // Copiadas dos VFX do jogo: brasas roxas que sobem tremulando em degraus
-  // (eclipse), almas ciano com rastro, losangos de luz das notas e do altar
-  // da forja, e poeira espectral à deriva. Borda dura, brilho somado.
+  // (eclipse), almas ciano com rastro, fogos-fátuos (no Reino não há estrelas)
+  // e poeira espectral à deriva. Borda dura, brilho somado.
   const tela = document.querySelector(".particulas");
   if (!tela || calmo) return;
   const ctx = tela.getContext("2d");
   let w = 0, h = 0, dpr = 1, ativo = true, ultimo = 0, t = 0;
   let mouseX = -999, mouseY = -999;
   const BRASAS = ["#b07cff", "#d7b4ff", "#8a4dff", "#ff6b9e"];
-  const LUZES = ["#f3e6ff", "#d7b4ff", "#b07cff", "#ffb3d1"];
+  const FATUOS = ["#6ff0e0", "#6ff0e0", "#d7b4ff", "#b07cff"];
   const parts = [];
 
   addEventListener("pointermove", (e) => { mouseX = e.clientX; mouseY = e.clientY; }, { passive: true });
@@ -216,11 +216,11 @@
       p.balanco = 20 + Math.random() * 30;
       p.cor = "#6ff0e0";
       p.rastro = [];
-    } else if (tipo === "losango") {
+    } else if (tipo === "fatuo") {
       p.r = 2.5 + Math.random() * 3.5;
       p.vy = 6 + Math.random() * 10;
       p.balanco = 10 + Math.random() * 14;
-      p.cor = LUZES[(Math.random() * LUZES.length) | 0];
+      p.cor = FATUOS[(Math.random() * FATUOS.length) | 0];
       p.dura = 3 + Math.random() * 4;
       p.vida = inicio ? Math.random() * p.dura : 0;
       if (!inicio) p.y = Math.random() * h;
@@ -235,7 +235,7 @@
   }
 
   function quantos() {
-    // Mais brasas no herói; no resto da página só a poeira, os losangos e as almas.
+    // Mais brasas no herói; no resto da página só a poeira, os fogos-fátuos e as almas.
     const area = (w * h) / 14000;
     noHeroi = heroi.getBoundingClientRect().bottom > h * 0.3;
     // Máquina fraca (poucos núcleos ou pouca memória): metade de tudo.
@@ -243,7 +243,7 @@
     return {
       brasa: Math.round(k * Math.min(noHeroi ? 55 : 12, Math.round(area * (noHeroi ? 0.5 : 0.12)))),
       alma: Math.round(k * Math.min(8, Math.round(area * 0.07))),
-      losango: Math.round(k * Math.min(18, Math.round(area * 0.15))),
+      fatuo: Math.round(k * Math.min(18, Math.round(area * 0.15))),
       poeira: Math.round(k * Math.min(45, Math.round(area * 0.4))),
     };
   }
@@ -266,12 +266,16 @@
     }
   }
 
-  function losango(x, y, r, giro) {
+  // Fogo-fátuo: uma gota de alma facetada, com a ponta para cima balançando.
+  function fatuo(x, y, r, ponta) {
     ctx.beginPath();
-    ctx.moveTo(x + Math.sin(giro) * r, y - Math.cos(giro) * r * 1.4);
-    ctx.lineTo(x + Math.cos(giro) * r, y + Math.sin(giro) * r);
-    ctx.lineTo(x - Math.sin(giro) * r, y + Math.cos(giro) * r * 1.4);
-    ctx.lineTo(x - Math.cos(giro) * r, y - Math.sin(giro) * r);
+    ctx.moveTo(x + ponta * r, y - r * 2.4);
+    ctx.lineTo(x + r * 0.7, y - r * 0.6);
+    ctx.lineTo(x + r, y + r * 0.3);
+    ctx.lineTo(x + r * 0.5, y + r);
+    ctx.lineTo(x - r * 0.5, y + r);
+    ctx.lineTo(x - r, y + r * 0.3);
+    ctx.lineTo(x - r * 0.7, y - r * 0.6);
     ctx.closePath();
     ctx.fill();
   }
@@ -297,7 +301,7 @@
       p.y -= p.vy * dt;
       p.x += p.vx * dt;
       const x = p.x + Math.sin(p.fase + p.vida * (p.tipo === "brasa" ? 1.7 : 0.7)) * p.balanco;
-      const fora = p.y < -30 || p.x > w + 30 || (p.tipo === "losango" && p.vida > p.dura);
+      const fora = p.y < -30 || p.x > w + 30 || (p.tipo === "fatuo" && p.vida > p.dura);
       if (fora) {
         if (p.sobra) { parts.splice(i, 1); continue; }
         nasce(p, p.tipo, false);
@@ -328,21 +332,17 @@
         ctx.beginPath(); ctx.arc(x, p.y, p.r * 4.5, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = a;
         ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      } else if (p.tipo === "losango") {
-        // Acende, brilha e apaga, girando devagar; um risco em cruz no pico.
+      } else if (p.tipo === "fatuo") {
+        // Acende, sobe e apaga; a ponta da chama balança.
         const k = p.vida / p.dura;
         const brilho = Math.sin(Math.PI * k);
-        const r = p.r * (0.4 + brilho * 0.6);
+        const r = p.r * (0.55 + brilho * 0.45);
+        const ponta = Math.sin(p.fase + p.vida * 2.2) * 0.45;
         ctx.fillStyle = p.cor;
-        ctx.globalAlpha = brilho * 0.25;
-        losango(x, p.y, r * 2.4, p.fase + p.vida * 0.5);
-        ctx.globalAlpha = brilho * 0.95;
-        losango(x, p.y, r, p.fase + p.vida * 0.5);
-        if (brilho > 0.8) {
-          ctx.globalAlpha = (brilho - 0.8) * 3;
-          ctx.fillRect(x - r * 3, p.y - 0.5, r * 6, 1);
-          ctx.fillRect(x - 0.5, p.y - r * 3, 1, r * 6);
-        }
+        ctx.globalAlpha = brilho * 0.22;
+        fatuo(x, p.y, r * 2.2, ponta);
+        ctx.globalAlpha = brilho * 0.9;
+        fatuo(x, p.y, r, ponta);
       } else {
         const a = 0.18 + 0.22 * Math.sin(p.fase + p.vida * 1.3) ** 2;
         ctx.fillStyle = p.cor;
